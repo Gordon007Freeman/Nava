@@ -1,0 +1,58 @@
+[package]
+name = "nava"
+version = "0.1.0"
+edition = "2024"
+description = "Nava - a minimalist music player for Windows"
+license = "MIT"
+
+[[bin]]
+name = "nava"
+path = "src/main.rs"
+
+[dependencies]
+iced = { version = "0.14.0", default-features = false, features = [
+  "tiny-skia", "image", "svg", "canvas", "lazy", "tokio", "thread-pool",
+  "x11", "wayland", "crisp", "web-colors",
+] }
+cpal = "0.18.2"
+symphonia = { version = "0.6.1", features = ["all"] }
+lofty = "0.26.0"
+rubato = "5.2.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1.0"
+dirs = "7.0"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+rayon = "1.12"
+walkdir = "3.1"
+rfd = { version = "0.18", default-features = false }
+thiserror = "2"
+tokio = { version = "1", features = ["sync", "rt"] }
+chrono = "0.4"
+log = "0.4"
+env_logger = "0.11"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+rfd = { version = "0.18", default-features = false, features = ["xdg-portal"] }
+
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+rfd = { version = "0.18", default-features = false, features = ["common-controls-v6"] }
+
+[target.'cfg(windows)'.dependencies]
+# System media transport controls (hardware media keys, volume fly-out, cover art).
+souvlaki = { version = "0.9.3", default-features = false }
+windows-sys = { version = "0.59", features = ["Win32_System_Com"] }
+
+[features]
+default = ["gpu"]
+gpu = ["iced/wgpu"]
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+# `strip` is deliberately off: the panic reporter writes a backtrace to the log,
+# and stripping the symbol table would reduce it to bare addresses.
+panic = "unwind"
+
+[build-dependencies]
+embed-resource = "3.0.12"
